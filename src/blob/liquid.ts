@@ -1,20 +1,29 @@
 import "./style.css";
 import { mountPartDebug, viewportSize } from "../gl-sim";
 import { BlobRenderer } from "./renderer";
-import { GARDEN_FOCAL, GARDEN_URL, IMAGE_H, IMAGE_W, blobFit } from "./shape";
-import { BlobSim } from "./sim";
+import {
+  BREATH_MAX,
+  GARDEN_FOCAL,
+  GARDEN_URL,
+  IMAGE_H,
+  IMAGE_W,
+  REST_CENTER,
+  blobContains,
+  blobFit,
+  blobHalfExtents,
+} from "./shape";
 
 const preview = new URLSearchParams(window.location.search).has("preview");
 if (preview) document.body.classList.add("preview");
 
 const canvasEl = document.querySelector<HTMLCanvasElement>("#scene");
-if (!canvasEl) throw new Error("ui");
+const hitEl = document.querySelector<HTMLElement>("#blob-hit");
+if (!canvasEl || !hitEl) throw new Error("ui");
 const canvas = canvasEl;
+const hit = hitEl;
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let reducedMotion = motionQuery.matches;
-const sim = new BlobSim();
-sim.setReduced(reducedMotion);
 
 let renderer: BlobRenderer | null = null;
 let shaderStatus = "pending";
@@ -23,9 +32,12 @@ let running = true;
 let dragging = false;
 let activePointer: number | null = null;
 let touchDriven = false;
-let lastMove = 0;
 let frames = 0;
 let lastPointer = "none";
+let travel = 0;
+let lastWake: { x: number; y: number; t: number; img: { x: number; y: number } } | null = null;
+let introDropped = false;
+const started = performance.now();
 
 function coverPoint(clientX: number, clientY: number): { x: number; y: number } {
   const view = viewportSize();
@@ -43,27 +55,54 @@ function currentFit(): number {
   return blobFit(view.w, view.h);
 }
 
+function breathAt(now: number): number {
+  if (reducedMotion) return 1;
+  const t = (now - started) / 1000;
+  return 1 + Math.sin(t * 0.35) * BREATH_MAX;
+}
+
+function placeHit(): void {
+  const view = viewportSize();
+  const scale = Math.max(view.w / IMAGE_W, view.h / IMAGE_H);
+  const originX = (view.w - IMAGE_W * scale) * 0.5;
+  const originY = (view.h - IMAGE_H * scale) * 0.5;
+  const fit = currentFit();
+  const half = blobHalfExtents();
+  const pad = 10;
+  const w = (half.x * fit + pad) * 2 * scale;
+  const h = (half.y * fit + pad) * 2 * scale;
+  const cx = originX + REST_CENTER.x * scale;
+  const cy = originY + REST_CENTER.y * scale;
+  hit.style.left = `${cx - w * 0.5}px`;
+  hit.style.top = `${cy - h * 0.5}px`;
+  hit.style.width = `${w}px`;
+  hit.style.height = `${h}px`;
+}
+
 function layout(): void {
   const view = viewportSize();
   renderer?.resize(view.w, view.h);
   renderer?.setFit(currentFit());
+  placeHit();
 }
 
-function toSimPoint(clientX: number, clientY: number): { x: number; y: number } {
-  const img = coverPoint(clientX, clientY);
-  const fit = currentFit();
-  const snap = sim.snapshot();
-  return {
-    x: snap.cx + (img.x - snap.cx) / fit,
-    y: snap.cy + (img.y - snap.cy) / fit,
-  };
+function dropStrength(base: number): number {
+  return reducedMotion ? base * 0.55 : base;
+}
+
+function emitDrop(img: { x: number; y: number }, strength: number): void {
+  if (!renderer) return;
+  if (!blobContains(img.x, img.y, currentFit(), breathAt(performance.now()))) return;
+  renderer.enqueueDrop(img.x, img.y, dropStrength(strength));
 }
 
 function tick(now: number): void {
   if (!running) return;
-  sim.advance(now);
-  renderer?.setFit(currentFit());
-  renderer?.draw(sim.snapshot());
+  if (renderer) {
+    renderer.setFit(currentFit());
+    renderer.setBreath(breathAt(now));
+    renderer.frame();
+  }
   frames += 1;
   raf = requestAnimationFrame(tick);
 }
@@ -82,42 +121,66 @@ function stopLoop(): void {
 
 function onDown(clientX: number, clientY: number, kind: string): void {
   lastPointer = `${kind} ${Math.round(clientX)},${Math.round(clientY)}`;
-  const p = toSimPoint(clientX, clientY);
-  if (!sim.contains(p.x, p.y)) {
-    sim.poke(p.x, p.y, 0.7);
+  const img = coverPoint(clientX, clientY);
+  renderer?.setPointer(img.x, img.y, true);
+  if (!blobContains(img.x, img.y, currentFit(), breathAt(performance.now()))) {
+    dragging = false;
     return;
   }
   dragging = true;
-  lastMove = performance.now();
-  sim.beginDrag(p.x, p.y);
+  travel = 0;
+  emitDrop(img, 0.62);
+  lastWake = { x: clientX, y: clientY, t: performance.now(), img };
 }
 
 function onMove(clientX: number, clientY: number, kind: string): void {
   lastPointer = `${kind} ${Math.round(clientX)},${Math.round(clientY)}`;
-  if (!dragging) return;
+  const img = coverPoint(clientX, clientY);
+  renderer?.setPointer(img.x, img.y, dragging);
+  if (!dragging || !lastWake || !renderer) return;
   const now = performance.now();
-  const p = toSimPoint(clientX, clientY);
-  sim.moveDrag(p.x, p.y, (now - lastMove) / 1000);
-  lastMove = now;
+  const dx = clientX - lastWake.x;
+  const dy = clientY - lastWake.y;
+  const dist = Math.hypot(dx, dy);
+  const dt = Math.max(8, now - lastWake.t);
+  const speed = dist / dt;
+  const strength = Math.min(0.12, 0.03 + speed * 0.04);
+  const spacing = 9.375;
+  let emitAt = spacing - travel;
+  travel += dist;
+  while (emitAt <= dist + 0.001) {
+    const t = dist > 0 ? Math.min(1, Math.max(0, emitAt / dist)) : 1;
+    emitDrop(
+      {
+        x: lastWake.img.x + (img.x - lastWake.img.x) * t,
+        y: lastWake.img.y + (img.y - lastWake.img.y) * t,
+      },
+      strength,
+    );
+    emitAt += spacing;
+  }
+  travel %= spacing;
+  lastWake = { x: clientX, y: clientY, t: now, img };
 }
 
 function onUp(kind: string): void {
   lastPointer = kind;
-  if (!dragging) return;
   dragging = false;
-  sim.endDrag();
+  lastWake = null;
+  travel = 0;
+  renderer?.setPointer(REST_CENTER.x, REST_CENTER.y, false);
 }
 
 function capture(pointerId: number): void {
   try {
-    canvas.setPointerCapture(pointerId);
+    hit.setPointerCapture(pointerId);
   } catch {
     // Safari can reject capture if the pointer is already gone.
   }
 }
 
 if (!preview) {
-  canvas.addEventListener("pointerdown", (event) => {
+  hit.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     capture(event.pointerId);
     if (event.pointerType === "touch") return;
@@ -125,49 +188,52 @@ if (!preview) {
     onDown(event.clientX, event.clientY, event.pointerType || "pointerdown");
   });
 
-  canvas.addEventListener("pointermove", (event) => {
+  hit.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch" || touchDriven) return;
     if (activePointer !== null && event.pointerId !== activePointer) return;
+    if (!dragging && activePointer === null) return;
     onMove(event.clientX, event.clientY, event.pointerType || "pointermove");
   });
 
   const endPointer = (event: PointerEvent): void => {
     if (event.pointerType === "touch" || touchDriven) return;
     if (activePointer !== null && event.pointerId !== activePointer) return;
-    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (hit.hasPointerCapture(event.pointerId)) hit.releasePointerCapture(event.pointerId);
     activePointer = null;
     onUp(`${event.pointerType || "pointer"} end`);
   };
-  canvas.addEventListener("pointerup", endPointer);
-  canvas.addEventListener("pointercancel", endPointer);
+  hit.addEventListener("pointerup", endPointer);
+  hit.addEventListener("pointercancel", endPointer);
 
-  canvas.addEventListener(
+  hit.addEventListener(
     "touchstart",
     (event) => {
-      if (event.cancelable) event.preventDefault();
       const touch = event.changedTouches[0] ?? event.touches[0];
       if (!touch) return;
+      const img = coverPoint(touch.clientX, touch.clientY);
+      if (!blobContains(img.x, img.y, currentFit(), breathAt(performance.now()))) return;
+      if (event.cancelable) event.preventDefault();
       touchDriven = true;
       onDown(touch.clientX, touch.clientY, "touchstart");
     },
     { passive: false },
   );
   const moveTouch = (event: TouchEvent): void => {
-    if (event.cancelable) event.preventDefault();
     if (!touchDriven) return;
+    if (event.cancelable) event.preventDefault();
     const touch = event.changedTouches[0] ?? event.touches[0];
     if (!touch) return;
     onMove(touch.clientX, touch.clientY, "touchmove");
   };
-  canvas.addEventListener("touchmove", moveTouch, { passive: false });
+  hit.addEventListener("touchmove", moveTouch, { passive: false });
   window.addEventListener("touchmove", moveTouch, { passive: false });
   const endTouch = (): void => {
     if (!touchDriven) return;
     touchDriven = false;
     onUp("touchend");
   };
-  canvas.addEventListener("touchend", endTouch);
-  canvas.addEventListener("touchcancel", endTouch);
+  hit.addEventListener("touchend", endTouch);
+  hit.addEventListener("touchcancel", endTouch);
   window.addEventListener("touchend", endTouch);
   window.addEventListener("touchcancel", endTouch);
 }
@@ -179,6 +245,7 @@ async function boot(): Promise<void> {
     fallback.style.backgroundImage = `url("${GARDEN_URL}")`;
     fallback.style.backgroundPosition = `${GARDEN_FOCAL.x * 100}% ${GARDEN_FOCAL.y * 100}%`;
   }
+  placeHit();
   startLoop();
   mountPartDebug(() => {
     const view = viewportSize();
@@ -196,11 +263,16 @@ async function boot(): Promise<void> {
   });
   try {
     renderer = new BlobRenderer(canvas);
+    renderer.setMotion(!reducedMotion);
     shaderStatus = renderer.shaderLog;
     layout();
     await renderer.loadGarden(GARDEN_URL);
     layout();
-    renderer.draw(sim.snapshot());
+    if (!introDropped && !reducedMotion) {
+      introDropped = true;
+      renderer.enqueueDrop(REST_CENTER.x + 36, REST_CENTER.y - 18, 0.4);
+    }
+    renderer.frame();
   } catch (error) {
     shaderStatus = error instanceof Error ? error.message : String(error);
     console.warn("WebGL unavailable; showing the garden still.", error);
@@ -210,7 +282,7 @@ async function boot(): Promise<void> {
   }
   try {
     await document.fonts.load('500 62px "Cormorant Garamond"');
-    renderer?.draw(sim.snapshot());
+    renderer?.redrawText();
   } catch {
     // The loop is already running with the fallback face.
   }
@@ -228,7 +300,7 @@ document.addEventListener("visibilitychange", () => {
 });
 motionQuery.addEventListener("change", (event) => {
   reducedMotion = event.matches;
-  sim.setReduced(reducedMotion);
+  renderer?.setMotion(!reducedMotion);
   document.body.classList.toggle("reduced-motion", reducedMotion);
 });
 

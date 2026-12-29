@@ -8,6 +8,9 @@ export const REST_CENTER = { x: 600, y: 302 };
 export const GARDEN_URL = "/garden-replica.jpg";
 export const GARDEN_FOCAL = { x: 0.64, y: 0.4 };
 
+/** Idle breath stays at or under 1% of the resting radius. */
+export const BREATH_MAX = 0.008;
+
 /** Radius at angle i * 2π / 64. Angle 0 points right; y grows downward. */
 export const REST_RADII: number[] = [
   312.89, 313.53, 312.53, 309.6, 304.16, 295.6, 283.73, 269.06, 252.71, 236.12, 220.55, 206.84, 195.26,
@@ -19,6 +22,38 @@ export const REST_RADII: number[] = [
 
 export function restRadius(index: number): number {
   return REST_RADII[((index % POINT_COUNT) + POINT_COUNT) % POINT_COUNT] ?? 200;
+}
+
+export function radiusAt(angle: number): number {
+  const tau = Math.PI * 2;
+  let t = angle / tau;
+  t -= Math.floor(t);
+  const x = t * POINT_COUNT;
+  const i0 = Math.floor(x) % POINT_COUNT;
+  const i1 = (i0 + 1) % POINT_COUNT;
+  const f = x - Math.floor(x);
+  const smooth = f * f * (3 - 2 * f);
+  return restRadius(i0) + (restRadius(i1) - restRadius(i0)) * smooth;
+}
+
+/** Half-extents of the resting outline, in image pixels. */
+export function blobHalfExtents(): { x: number; y: number } {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < POINT_COUNT; i += 1) {
+    const angle = (i / POINT_COUNT) * Math.PI * 2;
+    const radius = restRadius(i);
+    x = Math.max(x, Math.abs(Math.cos(angle) * radius));
+    y = Math.max(y, Math.abs(Math.sin(angle) * radius));
+  }
+  return { x, y };
+}
+
+export function blobContains(imgX: number, imgY: number, fit: number, breath: number): boolean {
+  const dx = imgX - REST_CENTER.x;
+  const dy = imgY - REST_CENTER.y;
+  const radius = Math.hypot(dx, dy);
+  return radius <= radiusAt(Math.atan2(dy, dx)) * fit * breath + 1.5;
 }
 
 /** Keep the thumbnail registration on wide screens; fit the whole blob on a phone. */

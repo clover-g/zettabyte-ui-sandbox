@@ -21,7 +21,7 @@ Catalog numbers are permanent. They are not reused or reordered.
 - **No.02 Liquid Glass (Water).** The whole panel behaves like a water surface. Pointer trails bend the garden underneath.
 - **No.03 Frosted Folder.** Photo cards sit in a frosted pocket and fan out on hover, tap, or keyboard focus.
 - **No.04 Liquid Glass + Water.** A smoked-to-clear glass frame. Water rings start wherever you touch or drag.
-- **No.05 Zero-G Water Blob.** The thumbnail liquid-glass blob, floating over the zen garden. Poke, drag, or flick it and it wobbles back to its resting shape.
+- **No.05 Zero-G Water Blob.** A still glass droplet whose inner water ripples when touched.
 - **No.06 Bubble Edge.** A dark glass card whose rim shimmers like a soap film. The rainbow edge brightens and ripples when a pointer or finger comes close, then settles to a slow drift.
 
 ## Run
@@ -44,7 +44,7 @@ npm run preview
 
 The parts need WebGL. WebGL2 is used when the browser provides it.
 
-The water simulations prefer a float render target. On iPhone Safari, the code checks a half-float target and falls back to an RGBA8 target when float rendering is unavailable. No.05 keeps its soft-body simulation on the CPU and uploads the outline in an RGBA8 texture, so it does not need a float render target. No.06 draws the bubble rim in a fragment shader and does not need a float render target. If WebGL is unavailable, No.06 falls back to an SVG turbulence edge.
+The water simulations prefer a float render target. On iPhone Safari, the code checks a half-float target and falls back to an RGBA8 target when float rendering is unavailable. No.05 keeps the glass outline fixed and runs the same height-field ripple simulation inside the blob, with the same float16 and RGBA8 fallback. No.06 draws the bubble rim in a fragment shader and does not need a float render target. If WebGL is unavailable, No.06 falls back to an SVG turbulence edge.
 
 `prefers-reduced-motion: reduce` calms or stops the motion. If WebGL is unavailable, each part shows a still fallback.
 
