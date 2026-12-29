@@ -1,0 +1,66 @@
+{
+  "scheme": "Permanent catalog numbers for UIパーツ サンドボックス. Numbers are never reused or reordered. A new part takes the next unused number.",
+  "nextNumber": 7,
+  "parts": [
+    {
+      "number": 1,
+      "label": "No.01",
+      "name": "Liquid Glass",
+      "slug": "liquid-glass",
+      "route": "/parts/liquid-glass/",
+      "shortRoute": "/01",
+      "dateAdded": "2026-12-29",
+      "description": "暗い操作面と透明なガラスの窓。触れると庭の写真が水面の輪で揺れる。"
+    },
+    {
+      "number": 2,
+      "label": "No.02",
+      "name": "Liquid Glass (Water)",
+      "slug": "liquid-glass-water",
+      "route": "/parts/liquid-glass-water/",
+      "shortRoute": "/02",
+      "dateAdded": "2026-12-29",
+      "description": "パネル全体が水面のように揺れ、軌跡に沿って大きな波紋が庭を屈折させる窓。"
+    },
+    {
+      "number": 3,
+      "label": "No.03",
+      "name": "Frosted Folder",
+      "slug": "frosted-folder",
+      "route": "/parts/frosted-folder/",
+      "shortRoute": "/03",
+      "dateAdded": "2026-12-29",
+      "description": "すりガラスのポケットにしまった写真カード。触れると扇状に広がるフォルダ。"
+    },
+    {
+      "number": 4,
+      "label": "No.04",
+      "name": "Liquid Glass + Water",
+      "slug": "liquid-glass-wave",
+      "route": "/parts/liquid-glass-wave/",
+      "shortRoute": "/04",
+      "dateAdded": "2026-12-29",
+      "description": "スモークから透明へ移るガラス枠の中で、触れたところから水面の輪が広がる。"
+    },
+    {
+      "number": 5,
+      "label": "No.05",
+      "name": "Zero-G Water Blob",
+      "slug": "zero-g-blob",
+      "route": "/parts/zero-g-blob/",
+      "shortRoute": "/05",
+      "dateAdded": "2026-12-29",
+      "description": "枯山水の上に浮かぶ水の塊。触れると無重力のように揺れ、ゆっくり元の形へ戻る。"
+    },
+    {
+      "number": 6,
+      "label": "No.06",
+      "name": "Bubble Edge",
+      "slug": "bubble-edge",
+      "route": "/parts/bubble-edge/",
+      "shortRoute": "/06",
+      "dateAdded": "2026-12-29",
+      "description": "暗いカードの縁がシャボン玉のように虹色に揺れ、近づくと波が走る。"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Liquid glass listening window over a close-up zen garden, with water-ring ripples. ZettaByte design study."
+    />
+    <title>No.01 Liquid Glass — UI parts sandbox</title>
+    <meta property="og:title" content="ui-sandbox" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/liquid.ts"></script>
+  </head>
+  <body class="part-page replica">
+    <div class="photo-fallback" aria-hidden="true"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="part-bar">
+      <a class="back-link" href="/">Back to list</a>
+      <p class="part-bar-title"><span class="part-bar-no">No.01</span> Liquid Glass</p>
+    </header>
+
+    <main class="stage">
+      <article class="panel" id="panel" aria-label="Listening window">
+        <section class="deck" aria-labelledby="now-label">
+          <p class="eyebrow" id="now-label">NOW PLAYING</p>
+          <p class="clock" id="clock" aria-live="off">0:48</p>
+          <div
+            class="progress"
+            id="progress"
+            role="progressbar"
+            aria-label="Playback position"
+            aria-valuemin="0"
+            aria-valuemax="204"
+            aria-valuenow="48"
+            aria-valuetext="0:48 of 3:24"
+          >
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+          <div class="time-row">
+            <span id="elapsed">0:48</span>
+            <span id="remain">-2:36</span>
+          </div>
+          <div class="transport">
+            <button type="button" class="icon-btn" id="prev-btn" aria-label="Previous track">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6h2.2v12H6zm3.4 6 8.6 6V6z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn play" id="play-btn" aria-label="Play">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="next-btn" aria-label="Next track">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.8 6H18v12h-2.2zM6 18l8.6-6L6 6z" />
+              </svg>
+            </button>
+          </div>
+          <div class="volume-line">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h3.2L12 19V5L7.2 9H4zm11.2 3a3.2 3.2 0 0 0-1.6-2.8v5.6A3.2 3.2 0 0 0 15.2 12zm-1.6-6.2v1.7a5 5 0 0 1 0 8.9v1.7a6.7 6.7 0 0 0 0-12.3z" />
+            </svg>
+            <span id="volume-label">Volume 58%</span>
+          </div>
+          <p class="volume-sub">Garden ambience</p>
+          <label class="volume">
+            <span class="sr-only">Volume</span>
+            <input id="volume" type="range" min="0" max="100" value="58" />
+          </label>
+        </section>
+
+        <section class="liner" aria-labelledby="liner-title">
+          <p class="eyebrow">NOW LISTENING</p>
+          <h1 class="liner-title" id="liner-title">Quiet Gravel</h1>
+          <p class="artist">Dry Garden Ensemble</p>
+          <p class="meta-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h3.2L12 19V5L7.2 9H4zm11.2 3a3.2 3.2 0 0 0-1.6-2.8v5.6A3.2 3.2 0 0 0 15.2 12z" />
+            </svg>
+            <span>Lossless audio</span>
+          </p>
+          <p class="meta-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6V4zm1 4v5l3.5 2-.8 1.3L11 13.2V8h2z" />
+            </svg>
+            <span>3:24 · Dry garden mix</span>
+          </p>
+          <h2 class="queue-title">Up next</h2>
+          <ol class="queue">
+            <li>
+              <span class="thumb thumb-a" aria-hidden="true"></span>
+              <span class="queue-name">Between Stones</span>
+              <span class="queue-time">2:56</span>
+            </li>
+            <li>
+              <span class="thumb thumb-b" aria-hidden="true"></span>
+              <span class="queue-name">Moss Breath</span>
+              <span class="queue-time">3:41</span>
+            </li>
+            <li>
+              <span class="thumb thumb-c" aria-hidden="true"></span>
+              <span class="queue-name">Basin Echo</span>
+              <span class="queue-time">4:08</span>
+            </li>
+          </ol>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

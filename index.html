@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="ZettaByte の UI パーツ検証用サンドボックス。リキッドグラスなど、画面部品の見た目と操作を確かめられます。"
+    />
+    <title>UIパーツ サンドボックス — ZettaByte</title>
+    <meta property="og:title" content="ui-sandbox" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        var path = location.pathname.replace(/\/+$/, "");
+        if (path === "/01") {
+          location.replace("/parts/liquid-glass/" + location.search + location.hash);
+          return;
+        }
+        if (path === "/02") {
+          location.replace("/parts/liquid-glass-water/" + location.search + location.hash);
+          return;
+        }
+        if (path === "/03") {
+          location.replace("/parts/frosted-folder/" + location.search + location.hash);
+          return;
+        }
+        if (path === "/04") {
+          location.replace("/parts/liquid-glass-wave/" + location.search + location.hash);
+          return;
+        }
+        if (path === "/05") {
+          location.replace("/parts/zero-g-blob/" + location.search + location.hash);
+          return;
+        }
+        if (path === "/06") {
+          location.replace("/parts/bubble-edge/" + location.search + location.hash);
+          return;
+        }
+        if (
+          path === "/parts/liquid-glass" ||
+          path === "/parts/liquid-glass-water" ||
+          path === "/parts/frosted-folder" ||
+          path === "/parts/liquid-glass-wave" ||
+          path === "/parts/zero-g-blob" ||
+          path === "/parts/bubble-edge"
+        ) {
+          location.replace(path + "/" + location.search + location.hash);
+        }
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/home.ts"></script>
+  </head>
+  <body class="home">
+    <main class="home-stage">
+      <header class="home-hero">
+        <p class="home-kicker">ZettaByte design study</p>
+        <h1>UIパーツ サンドボックス</h1>
+        <p class="home-lead">画面部品の見た目、操作、読みやすさを確かめるための検証ページです。気になるパーツを開いて、実際の動きを試せます。</p>
+      </header>
+      <section class="part-grid" aria-labelledby="parts-heading">
+        <h2 id="parts-heading" class="parts-heading">パーツ一覧</h2>
+        <div id="part-list" class="part-list"></div>
+      </section>
+    </main>
+  </body>
+</html>

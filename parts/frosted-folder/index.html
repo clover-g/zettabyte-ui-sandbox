@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Frosted glass folder pockets with photo cards that fan out on hover or tap. ZettaByte design study."
+    />
+    <title>No.03 Frosted Folder — UI parts sandbox</title>
+    <meta property="og:title" content="ui-sandbox" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/folder/folder.ts"></script>
+  </head>
+  <body class="part-page">
+    <header class="part-bar">
+      <a class="back-link" href="/">Back to list</a>
+      <p class="part-bar-title"><span class="part-bar-no">No.03</span> Frosted Folder</p>
+    </header>
+
+    <main class="stage">
+      <section class="folder-row" aria-label="Frosted folders">
+        <article class="folder folder-peach" tabindex="0" data-folder="site" aria-label="Site Photos, 4 items">
+          <div class="folder-tilt">
+            <div class="folder-back" aria-hidden="true">
+              <svg class="folder-back-svg" viewBox="0 0 200 150" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="folder-fill-site" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f0c2ae" />
+                    <stop offset="1" stop-color="#e2a48e" />
+                  </linearGradient>
+                </defs>
+                <path
+                  class="folder-back-path"
+                  d="M0 11C0 4.92 4.92 0 11 0H58C72 0 74 3.2 78 9.2C82 15.2 86 18 100 18H186C193.73 18 200 24.27 200 32V136C200 143.73 193.73 150 186 150H14C6.27 150 0 143.73 0 136Z"
+                  fill="url(#folder-fill-site)"
+                  stroke="#d7a08c"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+            <div class="folder-cards">
+              <button type="button" class="card card-photo" style="--i: 0" aria-label="Desert dunes at sunset">
+                <img src="/folder/site-dunes.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-photo" style="--i: 1" aria-label="Erg Chebbi dunes">
+                <img src="/folder/site-erg.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-photo" style="--i: 2" aria-label="Warm canyon walls">
+                <img src="/folder/site-canyon.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-grad card-grad-peach" style="--i: 3" aria-label="Peach dusk wash"></button>
+            </div>
+            <div class="folder-front">
+              <div class="folder-sheen" aria-hidden="true"></div>
+              <div class="folder-meta">
+                <p class="folder-name">Site Photos</p>
+                <p class="folder-count">4 items</p>
+              </div>
+              <button type="button" class="folder-action" aria-label="Shuffle Site Photos">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 4.2h7.2v1.5H3zm0 3.1h10v1.5H3zm0 3.1h5.4V12H3z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="folder folder-proof" tabindex="0" data-folder="proofs" aria-label="Proofs, 4 items">
+          <div class="folder-tilt">
+            <div class="folder-back" aria-hidden="true">
+              <svg class="folder-back-svg" viewBox="0 0 200 150" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="folder-fill-proof" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#e7efe4" />
+                    <stop offset="1" stop-color="#d5e2d2" />
+                  </linearGradient>
+                </defs>
+                <path
+                  class="folder-back-path"
+                  d="M0 11C0 4.92 4.92 0 11 0H58C72 0 74 3.2 78 9.2C82 15.2 86 18 100 18H186C193.73 18 200 24.27 200 32V136C200 143.73 193.73 150 186 150H14C6.27 150 0 143.73 0 136Z"
+                  fill="url(#folder-fill-proof)"
+                  stroke="#c5d4c2"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+            <div class="folder-cards">
+              <button type="button" class="card card-photo" style="--i: 0" aria-label="Green mountain ridge">
+                <img src="/folder/proof-ridge.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-doc" style="--i: 1" aria-label="Press proof sheet">
+                <span class="doc-kicker">Proof 02</span>
+                <span class="doc-title">Press sheet</span>
+                <span class="doc-line"></span>
+                <span class="doc-line short"></span>
+                <span class="doc-line"></span>
+                <span class="doc-line mid"></span>
+              </button>
+              <button type="button" class="card card-photo" style="--i: 2" aria-label="Meadow and hills">
+                <img src="/folder/proof-meadow.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-doc card-receipt" style="--i: 3" aria-label="Print receipt">
+                <span class="doc-kicker">Receipt</span>
+                <span class="doc-title">Studio print</span>
+                <span class="doc-line"></span>
+                <span class="doc-line short"></span>
+                <span class="doc-line mid"></span>
+              </button>
+            </div>
+            <div class="folder-front">
+              <div class="folder-sheen" aria-hidden="true"></div>
+              <div class="folder-meta">
+                <p class="folder-name">Proofs</p>
+                <p class="folder-count">4 items</p>
+              </div>
+              <button type="button" class="folder-action" aria-label="Shuffle Proofs">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 4.2h7.2v1.5H3zm0 3.1h10v1.5H3zm0 3.1h5.4V12H3z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="folder folder-night" tabindex="0" data-folder="night" aria-label="Night Shots, 3 items">
+          <div class="folder-tilt">
+            <div class="folder-back" aria-hidden="true">
+              <svg class="folder-back-svg" viewBox="0 0 200 150" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="folder-fill-night" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3a1c24" />
+                    <stop offset="1" stop-color="#241016" />
+                  </linearGradient>
+                </defs>
+                <path
+                  class="folder-back-path"
+                  d="M0 11C0 4.92 4.92 0 11 0H58C72 0 74 3.2 78 9.2C82 15.2 86 18 100 18H186C193.73 18 200 24.27 200 32V136C200 143.73 193.73 150 186 150H14C6.27 150 0 143.73 0 136Z"
+                  fill="url(#folder-fill-night)"
+                  stroke="#5a303a"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+            </div>
+            <div class="folder-cards">
+              <button type="button" class="card card-photo" style="--i: 0" aria-label="Purple night skyline">
+                <img src="/folder/night-skyline.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-photo" style="--i: 1" aria-label="Neon city street">
+                <img src="/folder/night-street.jpg" alt="" />
+              </button>
+              <button type="button" class="card card-grad card-grad-night" style="--i: 2" aria-label="Violet night wash"></button>
+            </div>
+            <div class="folder-front">
+              <div class="folder-sheen" aria-hidden="true"></div>
+              <div class="folder-meta">
+                <p class="folder-name">Night Shots</p>
+                <p class="folder-count">3 items</p>
+              </div>
+              <button type="button" class="folder-action" aria-label="Shuffle Night Shots">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 4.2h7.2v1.5H3zm0 3.1h10v1.5H3zm0 3.1h5.4V12H3z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

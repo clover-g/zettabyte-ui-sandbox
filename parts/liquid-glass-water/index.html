@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="液体ガラスの窓と、カーソルに追従する水面リップルのデザインスタディ。ZettaByte。"
+    />
+    <title>No.02 リキッドグラス — UIパーツ サンドボックス</title>
+    <meta property="og:title" content="ui-sandbox" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/water/liquid.ts"></script>
+  </head>
+  <body class="part-page">
+    <div class="photo-fallback" aria-hidden="true"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="part-bar">
+      <a class="back-link" href="/">一覧へ戻る</a>
+      <p class="part-bar-title"><span class="part-bar-no">No.02</span> リキッドグラス</p>
+    </header>
+
+    <main class="stage">
+      <article class="panel" id="panel" aria-label="再生ウィンドウ">
+        <section class="deck" aria-labelledby="now-label">
+          <p class="eyebrow" id="now-label">いま再生中</p>
+          <div class="deck-meta">
+            <h1 class="deck-title">砂紋と水音</h1>
+            <p class="deck-sub">枯山水アンサンブル</p>
+          </div>
+          <p class="clock" id="clock" aria-live="off">0:48</p>
+          <div
+            class="progress"
+            id="progress"
+            role="progressbar"
+            aria-label="再生位置"
+            aria-valuemin="0"
+            aria-valuemax="204"
+            aria-valuenow="48"
+            aria-valuetext="0分48秒 / 3分24秒"
+          >
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+          <div class="transport">
+            <button type="button" class="icon-btn" id="prev-btn" aria-label="前の曲">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6h2.2v12H6zm3.4 6 8.6 6V6z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn play" id="play-btn" aria-label="再生">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h3.4v14H7zm6.6 0H17v14h-3.4z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="next-btn" aria-label="次の曲">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.8 6H18v12h-2.2zM6 18l8.6-6L6 6z" />
+              </svg>
+            </button>
+          </div>
+          <label class="volume">
+            <span>音量</span>
+            <input id="volume" type="range" min="0" max="100" value="68" />
+          </label>
+        </section>
+
+        <section class="liner" aria-labelledby="liner-title">
+          <p class="eyebrow">作品</p>
+          <h2 class="liner-title" id="liner-title">砂紋と水音</h2>
+          <p class="liner-copy">石のあいだを渡る風と、砂に残る細い波。庭を歩く速度で聴くための一曲です。</p>
+          <h3 class="queue-title">次に再生</h3>
+          <ol class="queue">
+            <li>
+              <span class="queue-name">石のあいだ</span>
+              <span class="queue-time">2:56</span>
+            </li>
+            <li>
+              <span class="queue-name">苔庭の呼吸</span>
+              <span class="queue-time">3:41</span>
+            </li>
+            <li>
+              <span class="queue-name">遠い水琴</span>
+              <span class="queue-time">4:08</span>
+            </li>
+          </ol>
+        </section>
+      </article>
+      <p class="caption">Liquid Glass × Ripple — ZettaByte design study</p>
+    </main>
+  </body>
+</html>

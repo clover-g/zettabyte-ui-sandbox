@@ -1,0 +1,30 @@
+{
+  "redirects": [
+    { "source": "/01", "destination": "/parts/liquid-glass/", "permanent": false },
+    { "source": "/01/", "destination": "/parts/liquid-glass/", "permanent": false },
+    { "source": "/02", "destination": "/parts/liquid-glass-water/", "permanent": false },
+    { "source": "/02/", "destination": "/parts/liquid-glass-water/", "permanent": false },
+    { "source": "/03", "destination": "/parts/frosted-folder/", "permanent": false },
+    { "source": "/03/", "destination": "/parts/frosted-folder/", "permanent": false },
+    { "source": "/04", "destination": "/parts/liquid-glass-wave/", "permanent": false },
+    { "source": "/04/", "destination": "/parts/liquid-glass-wave/", "permanent": false },
+    { "source": "/05", "destination": "/parts/zero-g-blob/", "permanent": false },
+    { "source": "/05/", "destination": "/parts/zero-g-blob/", "permanent": false },
+    { "source": "/06", "destination": "/parts/bubble-edge/", "permanent": false },
+    { "source": "/06/", "destination": "/parts/bubble-edge/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/parts/liquid-glass", "destination": "/parts/liquid-glass/index.html" },
+    { "source": "/parts/liquid-glass/", "destination": "/parts/liquid-glass/index.html" },
+    { "source": "/parts/liquid-glass-water", "destination": "/parts/liquid-glass-water/index.html" },
+    { "source": "/parts/liquid-glass-water/", "destination": "/parts/liquid-glass-water/index.html" },
+    { "source": "/parts/frosted-folder", "destination": "/parts/frosted-folder/index.html" },
+    { "source": "/parts/frosted-folder/", "destination": "/parts/frosted-folder/index.html" },
+    { "source": "/parts/liquid-glass-wave", "destination": "/parts/liquid-glass-wave/index.html" },
+    { "source": "/parts/liquid-glass-wave/", "destination": "/parts/liquid-glass-wave/index.html" },
+    { "source": "/parts/zero-g-blob", "destination": "/parts/zero-g-blob/index.html" },
+    { "source": "/parts/zero-g-blob/", "destination": "/parts/zero-g-blob/index.html" },
+    { "source": "/parts/bubble-edge", "destination": "/parts/bubble-edge/index.html" },
+    { "source": "/parts/bubble-edge/", "destination": "/parts/bubble-edge/index.html" }
+  ]
+}
