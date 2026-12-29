@@ -1,7 +1,7 @@
 import "./style.css";
-import { mountSimDebug } from "../gl-sim";
+import { mountPartDebug, viewportSize } from "../gl-sim";
 import { BlobRenderer } from "./renderer";
-import { IMAGE_H, IMAGE_W, blobFit } from "./shape";
+import { GARDEN_FOCAL, GARDEN_URL, IMAGE_H, IMAGE_W, blobFit } from "./shape";
 import { BlobSim } from "./sim";
 
 const preview = new URLSearchParams(window.location.search).has("preview");
@@ -17,17 +17,21 @@ const sim = new BlobSim();
 sim.setReduced(reducedMotion);
 
 let renderer: BlobRenderer | null = null;
+let shaderStatus = "pending";
 let raf = 0;
 let running = true;
 let dragging = false;
 let activePointer: number | null = null;
 let touchDriven = false;
 let lastMove = 0;
+let frames = 0;
+let lastPointer = "none";
 
 function coverPoint(clientX: number, clientY: number): { x: number; y: number } {
-  const scale = Math.max(window.innerWidth / IMAGE_W, window.innerHeight / IMAGE_H);
-  const originX = (window.innerWidth - IMAGE_W * scale) * 0.5;
-  const originY = (window.innerHeight - IMAGE_H * scale) * 0.5;
+  const view = viewportSize();
+  const scale = Math.max(view.w / IMAGE_W, view.h / IMAGE_H);
+  const originX = (view.w - IMAGE_W * scale) * 0.5;
+  const originY = (view.h - IMAGE_H * scale) * 0.5;
   return {
     x: (clientX - originX) / scale,
     y: (clientY - originY) / scale,
@@ -35,11 +39,13 @@ function coverPoint(clientX: number, clientY: number): { x: number; y: number } 
 }
 
 function currentFit(): number {
-  return blobFit(window.innerWidth, window.innerHeight);
+  const view = viewportSize();
+  return blobFit(view.w, view.h);
 }
 
 function layout(): void {
-  renderer?.resize(window.innerWidth, window.innerHeight);
+  const view = viewportSize();
+  renderer?.resize(view.w, view.h);
   renderer?.setFit(currentFit());
 }
 
@@ -58,6 +64,7 @@ function tick(now: number): void {
   sim.advance(now);
   renderer?.setFit(currentFit());
   renderer?.draw(sim.snapshot());
+  frames += 1;
   raf = requestAnimationFrame(tick);
 }
 
@@ -73,15 +80,20 @@ function stopLoop(): void {
   raf = 0;
 }
 
-function onDown(clientX: number, clientY: number): void {
+function onDown(clientX: number, clientY: number, kind: string): void {
+  lastPointer = `${kind} ${Math.round(clientX)},${Math.round(clientY)}`;
   const p = toSimPoint(clientX, clientY);
-  if (!sim.contains(p.x, p.y)) return;
+  if (!sim.contains(p.x, p.y)) {
+    sim.poke(p.x, p.y, 0.7);
+    return;
+  }
   dragging = true;
   lastMove = performance.now();
   sim.beginDrag(p.x, p.y);
 }
 
-function onMove(clientX: number, clientY: number): void {
+function onMove(clientX: number, clientY: number, kind: string): void {
+  lastPointer = `${kind} ${Math.round(clientX)},${Math.round(clientY)}`;
   if (!dragging) return;
   const now = performance.now();
   const p = toSimPoint(clientX, clientY);
@@ -89,7 +101,8 @@ function onMove(clientX: number, clientY: number): void {
   lastMove = now;
 }
 
-function onUp(): void {
+function onUp(kind: string): void {
+  lastPointer = kind;
   if (!dragging) return;
   dragging = false;
   sim.endDrag();
@@ -109,13 +122,13 @@ if (!preview) {
     capture(event.pointerId);
     if (event.pointerType === "touch") return;
     activePointer = event.pointerId;
-    onDown(event.clientX, event.clientY);
+    onDown(event.clientX, event.clientY, event.pointerType || "pointerdown");
   });
 
   canvas.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch" || touchDriven) return;
     if (activePointer !== null && event.pointerId !== activePointer) return;
-    onMove(event.clientX, event.clientY);
+    onMove(event.clientX, event.clientY, event.pointerType || "pointermove");
   });
 
   const endPointer = (event: PointerEvent): void => {
@@ -123,7 +136,7 @@ if (!preview) {
     if (activePointer !== null && event.pointerId !== activePointer) return;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     activePointer = null;
-    onUp();
+    onUp(`${event.pointerType || "pointer"} end`);
   };
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
@@ -135,49 +148,80 @@ if (!preview) {
       const touch = event.changedTouches[0] ?? event.touches[0];
       if (!touch) return;
       touchDriven = true;
-      onDown(touch.clientX, touch.clientY);
+      onDown(touch.clientX, touch.clientY, "touchstart");
     },
     { passive: false },
   );
-  canvas.addEventListener(
-    "touchmove",
-    (event) => {
-      if (event.cancelable) event.preventDefault();
-      if (!touchDriven) return;
-      const touch = event.changedTouches[0] ?? event.touches[0];
-      if (!touch) return;
-      onMove(touch.clientX, touch.clientY);
-    },
-    { passive: false },
-  );
+  const moveTouch = (event: TouchEvent): void => {
+    if (event.cancelable) event.preventDefault();
+    if (!touchDriven) return;
+    const touch = event.changedTouches[0] ?? event.touches[0];
+    if (!touch) return;
+    onMove(touch.clientX, touch.clientY, "touchmove");
+  };
+  canvas.addEventListener("touchmove", moveTouch, { passive: false });
+  window.addEventListener("touchmove", moveTouch, { passive: false });
   const endTouch = (): void => {
     if (!touchDriven) return;
     touchDriven = false;
-    onUp();
+    onUp("touchend");
   };
   canvas.addEventListener("touchend", endTouch);
   canvas.addEventListener("touchcancel", endTouch);
+  window.addEventListener("touchend", endTouch);
+  window.addEventListener("touchcancel", endTouch);
 }
 
 async function boot(): Promise<void> {
   document.body.classList.toggle("reduced-motion", reducedMotion);
+  const fallback = document.querySelector<HTMLElement>(".photo-fallback");
+  if (fallback) {
+    fallback.style.backgroundImage = `url("${GARDEN_URL}")`;
+    fallback.style.backgroundPosition = `${GARDEN_FOCAL.x * 100}% ${GARDEN_FOCAL.y * 100}%`;
+  }
+  startLoop();
+  mountPartDebug(() => {
+    const view = viewportSize();
+    return {
+      webgl: renderer ? (renderer.debugInfo().webgl2 ? "webgl2" : "webgl1") : "none",
+      shader: renderer ? renderer.shaderLog : shaderStatus,
+      canvas: renderer ? renderer.debugInfo().canvas : `${canvas.width}x${canvas.height} css ${view.w}x${view.h}`,
+      dpr: renderer ? renderer.debugInfo().dpr : String(Math.min(2, window.devicePixelRatio || 1)),
+      reducedMotion,
+      fallback: !renderer,
+      lastPointer,
+      frames,
+      highp: renderer ? `${renderer.debugInfo().highp ? "yes" : "no"} / ${renderer.shaderPrecision}` : "n/a",
+    };
+  });
   try {
     renderer = new BlobRenderer(canvas);
-    await document.fonts.load('500 62px "Cormorant Garamond"');
-    await renderer.loadGarden("/garden-blob.jpg");
+    shaderStatus = renderer.shaderLog;
+    layout();
+    await renderer.loadGarden(GARDEN_URL);
     layout();
     renderer.draw(sim.snapshot());
-    mountSimDebug(() => renderer?.debugInfo() ?? null);
   } catch (error) {
+    shaderStatus = error instanceof Error ? error.message : String(error);
     console.warn("WebGL unavailable; showing the garden still.", error);
     renderer = null;
     document.body.classList.add("fallback");
     canvas.style.display = "none";
   }
-  startLoop();
+  try {
+    await document.fonts.load('500 62px "Cormorant Garamond"');
+    renderer?.draw(sim.snapshot());
+  } catch {
+    // The loop is already running with the fallback face.
+  }
 }
 
 window.addEventListener("resize", layout);
+window.visualViewport?.addEventListener("resize", layout);
+window.addEventListener("orientationchange", layout);
+window.addEventListener("pageshow", () => {
+  startLoop();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopLoop();
   else startLoop();

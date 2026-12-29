@@ -1,4 +1,4 @@
-import { createSimContext, prepareShader, type SimGL } from "../gl-sim";
+import { buildProgram, createSimContext, fragmentPrecision, type SimGL } from "../gl-sim";
 import { bubbleFrag, bubbleVert } from "./shaders";
 import type { CardLayout } from "./card";
 
@@ -10,6 +10,10 @@ export class BubbleRenderer {
   private cssW = 1;
   private cssH = 1;
   dpr = 1;
+  webgl2 = false;
+  shaderLog = "ok";
+  shaderPrecision: "highp" | "mediump" = "highp";
+  highp = true;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -23,7 +27,12 @@ export class BubbleRenderer {
     });
     if (!created) throw new Error("webgl");
     this.gl = created.gl;
-    this.program = this.link();
+    this.webgl2 = created.webgl2;
+    const built = buildProgram(this.gl, bubbleVert, bubbleFrag);
+    this.program = built.program;
+    this.shaderLog = built.log;
+    this.shaderPrecision = built.precision;
+    this.highp = fragmentPrecision(this.gl).highp;
     this.cardTex = this.makeTexture();
 
     const buf = this.gl.createBuffer();
@@ -95,29 +104,7 @@ export class BubbleRenderer {
     return tex;
   }
 
-  private link(): WebGLProgram {
-    const gl = this.gl;
-    const vs = compile(gl, prepareShader(gl, bubbleVert, "vert"), gl.VERTEX_SHADER);
-    const fs = compile(gl, prepareShader(gl, bubbleFrag, "frag"), gl.FRAGMENT_SHADER);
-    const program = gl.createProgram();
-    if (!program) throw new Error("program");
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program) || "link");
-    }
-    return program;
+  canvasSize(): string {
+    return `${this.canvas.width}x${this.canvas.height}`;
   }
-}
-
-function compile(gl: SimGL, source: string, type: number): WebGLShader {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error("shader");
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(shader) || "compile");
-  }
-  return shader;
 }

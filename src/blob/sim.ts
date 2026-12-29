@@ -78,7 +78,7 @@ export class BlobSim {
   }
 
   poke(x: number, y: number, strength = 1): void {
-    const gain = (this.reduced ? 0.32 : 1) * strength;
+    const gain = (this.reduced ? 0.55 : 1) * strength;
     const dx = x - this.cx;
     const dy = y - this.cy;
     const len = Math.hypot(dx, dy) || 1;
@@ -173,7 +173,7 @@ export class BlobSim {
 
   private step(dt: number): void {
     this.time += dt;
-    const idle = this.reduced ? 0.22 : 1;
+    const idle = this.reduced ? 0.5 : 1;
     const breath = 1 + Math.sin(this.time * 0.55) * 0.012 * idle;
     const driftX = Math.sin(this.time * 0.23) * 7.5 * idle;
     const driftY = Math.cos(this.time * 0.19) * 5.2 * idle;

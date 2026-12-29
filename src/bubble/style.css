@@ -140,6 +140,38 @@ body.fallback .fallback-card {
   pointer-events: none;
   filter: url(#bubble-film);
   opacity: 0.9;
+  animation: bubble-drift 4.8s ease-in-out infinite;
+}
+
+.fallback-card.rippling .fallback-edge {
+  animation: bubble-ripple 0.7s ease-out;
+}
+
+@keyframes bubble-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(1.5px, -1px, 0) scale(1.012);
+    opacity: 1;
+  }
+}
+
+@keyframes bubble-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.86;
+  }
 }
 
 .part-bar {
@@ -212,7 +244,6 @@ body.preview .part-bar {
 
 @media (prefers-reduced-motion: reduce) {
   .fallback-edge {
-    filter: none;
-    box-shadow: 0 0 0 1.5px rgba(232, 180, 255, 0.55), 0 0 18px rgba(120, 220, 230, 0.28);
+    animation-duration: 8s;
   }
 }

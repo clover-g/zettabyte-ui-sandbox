@@ -52,7 +52,7 @@ The water simulations prefer a float render target. On iPhone Safari, the code c
 
 Photos are cropped, resized, and color-graded for the demo. Please follow each source license if you reuse them.
 
-- **No.01 and No.05 garden.** Pixabay, photo ID 5533531. Source: https://pixabay.com/photos/zen-meditation-yoga-spirituality-5533531/ File: https://cdn.pixabay.com/photo/2020/08/31/20/24/zen-5533531_1280.jpg License: [Pixabay Content License](https://pixabay.com/service/license-summary/). Used as `garden-replica.jpg`. The No.05 plate `garden-blob.jpg` is a cleaned crop of the site thumbnail `og.jpg`, which uses the same garden.
+- **No.01 and No.05 garden.** Pixabay, photo ID 5533531. Source: https://pixabay.com/photos/zen-meditation-yoga-spirituality-5533531/ File: https://cdn.pixabay.com/photo/2020/08/31/20/24/zen-5533531_1280.jpg License: [Pixabay Content License](https://pixabay.com/service/license-summary/). Used as `garden-replica.jpg`. No.05 cover-fits that same clean plate behind the blob.
 - **No.02 and No.04 garden.** Christian Hembert, Pexels photo ID 35298174. Source: https://www.pexels.com/photo/serene-zen-garden-with-raked-sand-and-rocks-35298174/ License: [Pexels License](https://www.pexels.com/license/). Files: `garden-water.jpg` and `garden.jpg`.
 - **No.03 folder cards.** Pexels License, cropped and resized:
   - Stephen Leonardi, desert sunset, ID 28638846. https://www.pexels.com/photo/mesmerizing-sunset-over-desert-dunes-landscape-28638846/

@@ -4,6 +4,10 @@ export const IMAGE_H = 630;
 export const POINT_COUNT = 64;
 export const REST_CENTER = { x: 600, y: 302 };
 
+/** Clean Pixabay garden plate. Focal point keeps the stone and raked rings in frame. */
+export const GARDEN_URL = "/garden-replica.jpg";
+export const GARDEN_FOCAL = { x: 0.64, y: 0.4 };
+
 /** Radius at angle i * 2π / 64. Angle 0 points right; y grows downward. */
 export const REST_RADII: number[] = [
   312.89, 313.53, 312.53, 309.6, 304.16, 295.6, 283.73, 269.06, 252.71, 236.12, 220.55, 206.84, 195.26,

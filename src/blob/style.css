@@ -36,7 +36,7 @@ body {
 }
 
 .photo-fallback {
-  background: #cfc6b6 url("/garden-blob.jpg") center / cover no-repeat;
+  background: #cfc6b6 url("/garden-replica.jpg") 64% 40% / cover no-repeat;
   z-index: 0;
 }
 
@@ -133,6 +133,27 @@ body.fallback #scene {
 
 body.fallback .fallback-label {
   display: block;
+}
+
+body.fallback .photo-fallback {
+  animation: garden-drift 9s ease-in-out infinite;
+  transform-origin: 64% 40%;
+}
+
+@keyframes garden-drift {
+  0%,
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.4%, 1.1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.fallback .photo-fallback {
+    animation-duration: 14s;
+  }
 }
 
 @media (max-width: 820px) {

@@ -1,12 +1,12 @@
 import {
+  buildProgram,
   createSimContext,
   extensionSummary,
   fragmentPrecision,
-  prepareShader,
   type SimDebugInfo,
   type SimGL,
 } from "../gl-sim";
-import { IMAGE_H, IMAGE_W, POINT_COUNT } from "./shape";
+import { GARDEN_FOCAL, IMAGE_H, IMAGE_W, POINT_COUNT } from "./shape";
 import { blobFrag, blobVert } from "./shaders";
 import type { BlobSnapshot } from "./sim";
 
@@ -30,6 +30,10 @@ export class BlobRenderer {
   private lastTextY = -9999;
   private lastFit = -1;
   private fit = 1;
+  private gardenW = 1920;
+  private gardenH = 1200;
+  shaderLog = "ok";
+  shaderPrecision: "highp" | "mediump" = "highp";
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -44,7 +48,10 @@ export class BlobRenderer {
     if (!created) throw new Error("webgl");
     this.gl = created.gl;
     this.webgl2 = created.webgl2;
-    this.program = this.link();
+    const built = buildProgram(this.gl, blobVert, blobFrag);
+    this.program = built.program;
+    this.shaderLog = built.log;
+    this.shaderPrecision = built.precision;
     this.garden = this.makeTexture();
     this.text = this.makeTexture();
     this.radii = this.makeTexture();
@@ -70,6 +77,8 @@ export class BlobRenderer {
 
   async loadGarden(url: string): Promise<void> {
     const image = await loadImage(url);
+    this.gardenW = image.naturalWidth || image.width;
+    this.gardenH = image.naturalHeight || image.height;
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.garden);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
@@ -112,6 +121,8 @@ export class BlobRenderer {
     gl.uniform1i(gl.getUniformLocation(this.program, "uRadii"), 2);
     gl.uniform2f(gl.getUniformLocation(this.program, "uResolution"), this.cssW, this.cssH);
     gl.uniform2f(gl.getUniformLocation(this.program, "uCenter"), blob.cx, blob.cy);
+    gl.uniform2f(gl.getUniformLocation(this.program, "uGardenSize"), this.gardenW, this.gardenH);
+    gl.uniform2f(gl.getUniformLocation(this.program, "uFocal"), GARDEN_FOCAL.x, GARDEN_FOCAL.y);
     gl.uniform1f(gl.getUniformLocation(this.program, "uFit"), this.fit);
     gl.uniform1f(gl.getUniformLocation(this.program, "uDpr"), this.dpr);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -186,31 +197,6 @@ export class BlobRenderer {
     return tex;
   }
 
-  private link(): WebGLProgram {
-    const gl = this.gl;
-    const vs = compile(gl, prepareShader(gl, blobVert, "vert"), gl.VERTEX_SHADER);
-    const fs = compile(gl, prepareShader(gl, blobFrag, "frag"), gl.FRAGMENT_SHADER);
-    const program = gl.createProgram();
-    if (!program) throw new Error("program");
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(program) || "link");
-    }
-    return program;
-  }
-}
-
-function compile(gl: SimGL, source: string, type: number): WebGLShader {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error("shader");
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(shader) || "compile");
-  }
-  return shader;
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {

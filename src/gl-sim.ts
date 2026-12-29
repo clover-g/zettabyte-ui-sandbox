@@ -30,23 +30,64 @@ export function createSimContext(
   canvas: HTMLCanvasElement,
   attrs: WebGLContextAttributes,
 ): { gl: SimGL; webgl2: boolean } | null {
-  const gl2 = canvas.getContext("webgl2", attrs);
-  if (gl2) return { gl: gl2 as unknown as SimGL, webgl2: true };
-  const gl1 = canvas.getContext("webgl", attrs);
-  if (gl1) return { gl: gl1, webgl2: false };
+  const attempts: WebGLContextAttributes[] = [
+    { ...attrs, failIfMajorPerformanceCaveat: false },
+    {
+      alpha: attrs.alpha ?? true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: false,
+    },
+    { failIfMajorPerformanceCaveat: false },
+  ];
+  for (const attempt of attempts) {
+    const gl2 = canvas.getContext("webgl2", attempt);
+    if (gl2) return { gl: gl2 as unknown as SimGL, webgl2: true };
+    const gl1 = canvas.getContext("webgl", attempt) ?? canvas.getContext("experimental-webgl", attempt);
+    if (gl1) return { gl: gl1 as SimGL, webgl2: false };
+  }
   return null;
+}
+
+export function viewportSize(): { w: number; h: number } {
+  const view = window.visualViewport;
+  const w = Math.round(view?.width || window.innerWidth || document.documentElement.clientWidth || 0);
+  const h = Math.round(view?.height || window.innerHeight || document.documentElement.clientHeight || 0);
+  return { w: Math.max(1, w), h: Math.max(1, h) };
 }
 
 export function isWebGL2(gl: SimGL): boolean {
   return typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
 }
 
-export function prepareShader(gl: SimGL, source: string, kind: "vert" | "frag"): string {
+export function prepareShader(
+  gl: SimGL,
+  source: string,
+  kind: "vert" | "frag",
+  precision: "highp" | "mediump" = "highp",
+): string {
   let body = source.trim();
-  if (!body.includes("precision highp float")) {
+  if (!body.includes("precision highp float") && !body.includes("precision mediump float")) {
     body = `precision highp float;\nprecision highp int;\n${body}`;
-  } else if (!body.includes("precision highp int")) {
-    body = body.replace("precision highp float;", "precision highp float;\nprecision highp int;");
+  } else if (!body.includes("precision highp int") && !body.includes("precision mediump int")) {
+    body = body.replace(/precision (highp|mediump) float;/, "precision $1 float;\nprecision highp int;");
+  }
+  if (
+    kind === "frag" &&
+    body.includes("sampler2D") &&
+    !/precision\s+(lowp|mediump|highp)\s+sampler2D/.test(body)
+  ) {
+    if (body.includes("precision highp int;")) {
+      body = body.replace("precision highp int;", "precision highp int;\nprecision highp sampler2D;");
+    } else {
+      body = `precision highp sampler2D;\n${body}`;
+    }
+  }
+  if (precision === "mediump") {
+    body = body.replace(/\bhighp\b/g, "mediump");
   }
   if (!isWebGL2(gl)) return body;
   if (kind === "vert") {
@@ -56,12 +97,67 @@ export function prepareShader(gl: SimGL, source: string, kind: "vert" | "frag"):
       .replace(/\bvarying\b/g, "in")
       .replace(/\btexture2D\b/g, "texture")
       .replace(/\bgl_FragColor\b/g, "fragColor");
-    body = body.replace(
-      "precision highp float;\nprecision highp int;",
-      "precision highp float;\nprecision highp int;\nout vec4 fragColor;",
-    );
+    const marker = precision === "mediump"
+      ? "precision mediump float;\nprecision mediump int;\nprecision mediump sampler2D;"
+      : "precision highp float;\nprecision highp int;\nprecision highp sampler2D;";
+    if (body.includes(marker)) {
+      body = body.replace(marker, `${marker}\nout vec4 fragColor;`);
+    } else {
+      body = `out vec4 fragColor;\n${body}`;
+    }
   }
   return `#version 300 es\n${body}`;
+}
+
+export type ProgramBuild = {
+  program: WebGLProgram;
+  precision: "highp" | "mediump";
+  log: string;
+};
+
+export function buildProgram(gl: SimGL, vertSource: string, fragSource: string): ProgramBuild {
+  const preferHigh = fragmentPrecision(gl).highp;
+  const order: Array<"highp" | "mediump"> = preferHigh ? ["highp", "mediump"] : ["mediump", "highp"];
+  const errors: string[] = [];
+  for (const precision of order) {
+    try {
+      const program = linkPrepared(gl, vertSource, fragSource, precision);
+      return { program, precision, log: errors.length ? `recovered after ${errors.join(" | ")}` : "ok" };
+    } catch (error) {
+      errors.push(`${precision}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  throw new Error(errors.join(" | ") || "shader");
+}
+
+function linkPrepared(
+  gl: SimGL,
+  vertSource: string,
+  fragSource: string,
+  precision: "highp" | "mediump",
+): WebGLProgram {
+  const vs = compileShader(gl, prepareShader(gl, vertSource, "vert", precision), gl.VERTEX_SHADER);
+  const fs = compileShader(gl, prepareShader(gl, fragSource, "frag", precision), gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  if (!program) throw new Error("program");
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || "link failed");
+  }
+  return program;
+}
+
+function compileShader(gl: SimGL, source: string, type: number): WebGLShader {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error("shader alloc");
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader) || "compile failed");
+  }
+  return shader;
 }
 
 export function fragmentPrecision(gl: SimGL): { label: string; highp: boolean } {
@@ -441,6 +537,45 @@ export class SimClock {
     if (this.accum > step) this.accum = 0;
     return count;
   }
+}
+
+export type PartDebugInfo = {
+  webgl: string;
+  shader: string;
+  canvas: string;
+  dpr: string;
+  reducedMotion: boolean;
+  fallback: boolean;
+  lastPointer: string;
+  frames: number;
+  highp: string;
+};
+
+export function mountPartDebug(read: () => PartDebugInfo): void {
+  if (!new URLSearchParams(window.location.search).has("debug")) return;
+  const el = document.createElement("pre");
+  el.id = "sim-debug";
+  el.setAttribute(
+    "style",
+    "position:fixed;left:8px;bottom:8px;z-index:20;margin:0;padding:8px 10px;max-width:min(92vw,420px);background:rgba(8,8,8,0.82);color:#f7f3ea;font:12px/1.35 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none;border-radius:8px;",
+  );
+  document.body.appendChild(el);
+  const paint = (): void => {
+    const info = read();
+    el.textContent = [
+      `webgl: ${info.webgl}`,
+      `shader: ${info.shader}`,
+      `highp: ${info.highp}`,
+      `canvas: ${info.canvas}`,
+      `dpr: ${info.dpr}`,
+      `reduced-motion: ${info.reducedMotion ? "yes" : "no"}`,
+      `fallback: ${info.fallback ? "yes" : "no"}`,
+      `pointer: ${info.lastPointer}`,
+      `frames: ${info.frames}`,
+    ].join("\n");
+  };
+  paint();
+  window.setInterval(paint, 250);
 }
 
 export function mountSimDebug(read: () => SimDebugInfo | null): void {

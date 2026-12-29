@@ -18,6 +18,8 @@ uniform sampler2D uText;
 uniform sampler2D uRadii;
 uniform vec2 uResolution;
 uniform vec2 uCenter;
+uniform vec2 uGardenSize;
+uniform vec2 uFocal;
 uniform float uFit;
 uniform float uDpr;
 
@@ -28,8 +30,8 @@ const float RADIUS_SCALE = 512.0;
 
 float decodeRadius(vec2 uv) {
   vec4 c = texture2D(uRadii, uv);
-  float packed = c.r * 255.0 * 256.0 + c.g * 255.0;
-  return packed / 65535.0 * RADIUS_SCALE;
+  float packedBits = c.r * 255.0 * 256.0 + c.g * 255.0;
+  return packedBits / 65535.0 * RADIUS_SCALE;
 }
 
 float radiusAt(float ang) {
@@ -51,12 +53,28 @@ vec2 coverUv(vec2 frag) {
   return (frag - origin) / scale;
 }
 
+vec2 blobToScreen(vec2 img) {
+  float scale = max(uResolution.x / IMG_W, uResolution.y / IMG_H);
+  vec2 drawn = vec2(IMG_W, IMG_H) * scale;
+  vec2 origin = (uResolution - drawn) * 0.5;
+  return origin + img * scale;
+}
+
 vec2 imageToUv(vec2 img) {
   return vec2(img.x / IMG_W, 1.0 - img.y / IMG_H);
 }
 
+vec2 gardenUv(vec2 frag) {
+  vec2 size = max(uGardenSize, vec2(1.0));
+  float scale = max(uResolution.x / size.x, uResolution.y / size.y);
+  vec2 drawn = size * scale;
+  vec2 origin = -(drawn - uResolution) * clamp(uFocal, vec2(0.0), vec2(1.0));
+  vec2 px = (frag - origin) / scale;
+  return vec2(px.x / size.x, 1.0 - px.y / size.y);
+}
+
 vec3 sampleGarden(vec2 img) {
-  vec2 uv = clamp(imageToUv(img), vec2(0.001), vec2(0.999));
+  vec2 uv = clamp(gardenUv(blobToScreen(img)), vec2(0.001), vec2(0.999));
   return texture2D(uGarden, uv).rgb;
 }
 
