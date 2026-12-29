@@ -1,6 +1,6 @@
 # UI Parts Sandbox
 
-Interactive UI studies from ZettaByte: liquid-glass windows, a frosted folder, a zero-gravity water blob, and an iridescent bubble edge.
+Interactive UI studies from ZettaByte: liquid-glass windows and a frosted folder.
 
 Live demo: https://zettabyte-ui-sandbox.pages.dev
 
@@ -14,15 +14,11 @@ Catalog numbers are permanent. They are not reused or reordered.
 | No.02 | Liquid Glass (Water) | `/parts/liquid-glass-water/` | `/02` |
 | No.03 | Frosted Folder | `/parts/frosted-folder/` | `/03` |
 | No.04 | Liquid Glass + Water | `/parts/liquid-glass-wave/` | `/04` |
-| No.05 | Zero-G Water Blob | `/parts/zero-g-blob/` | `/05` |
-| No.06 | Bubble Edge | `/parts/bubble-edge/` | `/06` |
 
 - **No.01 Liquid Glass.** A dark control surface beside a clear glass window. Touch or pointer movement sends water rings across the garden photo.
 - **No.02 Liquid Glass (Water).** The whole panel behaves like a water surface. Pointer trails bend the garden underneath.
 - **No.03 Frosted Folder.** Photo cards sit in a frosted pocket and fan out on hover, tap, or keyboard focus.
 - **No.04 Liquid Glass + Water.** A smoked-to-clear glass frame. Water rings start wherever you touch or drag.
-- **No.05 Zero-G Water Blob.** A still glass droplet whose inner water ripples when touched.
-- **No.06 Bubble Edge.** A dark glass card whose rim shimmers like a soap film. The rainbow edge brightens and ripples when a pointer or finger comes close, then settles to a slow drift.
 
 ## Run
 
@@ -38,13 +34,13 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes a static site to `dist/`. Short routes `/01` through `/06` are redirect pages, and Cloudflare Pages also reads `dist/_redirects`.
+`npm run build` writes a static site to `dist/`. Short routes `/01` through `/04` are redirect pages, and Cloudflare Pages also reads `dist/_redirects`.
 
 ## Browsers
 
 The parts need WebGL. WebGL2 is used when the browser provides it.
 
-The water simulations prefer a float render target. On iPhone Safari, the code checks a half-float target and falls back to an RGBA8 target when float rendering is unavailable. No.05 keeps the glass outline fixed and runs the same height-field ripple simulation inside the blob, with the same float16 and RGBA8 fallback. No.06 draws the bubble rim in a fragment shader and does not need a float render target. If WebGL is unavailable, No.06 falls back to an SVG turbulence edge.
+The water simulations prefer a float render target. On iPhone Safari, the code checks a half-float target and falls back to an RGBA8 target when float rendering is unavailable.
 
 `prefers-reduced-motion: reduce` calms or stops the motion. If WebGL is unavailable, each part shows a still fallback.
 
@@ -52,7 +48,7 @@ The water simulations prefer a float render target. On iPhone Safari, the code c
 
 Photos are cropped, resized, and color-graded for the demo. Please follow each source license if you reuse them.
 
-- **No.01 and No.05 garden.** Pixabay, photo ID 5533531. Source: https://pixabay.com/photos/zen-meditation-yoga-spirituality-5533531/ File: https://cdn.pixabay.com/photo/2020/08/31/20/24/zen-5533531_1280.jpg License: [Pixabay Content License](https://pixabay.com/service/license-summary/). Used as `garden-replica.jpg`. No.05 cover-fits that same clean plate behind the blob.
+- **No.01 garden.** Pixabay, photo ID 5533531. Source: https://pixabay.com/photos/zen-meditation-yoga-spirituality-5533531/ File: https://cdn.pixabay.com/photo/2020/08/31/20/24/zen-5533531_1280.jpg License: [Pixabay Content License](https://pixabay.com/service/license-summary/). Used as `garden-replica.jpg`.
 - **No.02 and No.04 garden.** Christian Hembert, Pexels photo ID 35298174. Source: https://www.pexels.com/photo/serene-zen-garden-with-raked-sand-and-rocks-35298174/ License: [Pexels License](https://www.pexels.com/license/). Files: `garden-water.jpg` and `garden.jpg`.
 - **No.03 folder cards.** Pexels License, cropped and resized:
   - Stephen Leonardi, desert sunset, ID 28638846. https://www.pexels.com/photo/mesmerizing-sunset-over-desert-dunes-landscape-28638846/
@@ -73,4 +69,4 @@ Code is released under the MIT License. See `LICENSE`. Copyright (c) 2026 ZettaB
 
 ## 日本語
 
-ZettaByte の UI パーツ見本です。ライブデモは https://zettabyte-ui-sandbox.pages.dev です。パーツは No.01 から No.06 までで、短いリンクは `/01` から `/06` です。`npm i` のあと `npm run dev` で起動し、`npm run build` で `dist/` に書き出します。表示には WebGL が必要です。iPhone では浮動小数の描画が使えない場合、RGBA8 の代替経路を使います。写真の出典とライセンスは上の Image credits にあります。
+ZettaByte の UI パーツ見本です。ライブデモは https://zettabyte-ui-sandbox.pages.dev です。パーツは No.01 から No.04 までで、短いリンクは `/01` から `/04` です。`npm i` のあと `npm run dev` で起動し、`npm run build` で `dist/` に書き出します。表示には WebGL が必要です。iPhone では浮動小数の描画が使えない場合、RGBA8 の代替経路を使います。写真の出典とライセンスは上の Image credits にあります。

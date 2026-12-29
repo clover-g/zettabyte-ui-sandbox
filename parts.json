@@ -41,26 +41,6 @@
       "shortRoute": "/04",
       "dateAdded": "2026-12-29",
       "description": "スモークから透明へ移るガラス枠の中で、触れたところから水面の輪が広がる。"
-    },
-    {
-      "number": 5,
-      "label": "No.05",
-      "name": "Zero-G Water Blob",
-      "slug": "zero-g-blob",
-      "route": "/parts/zero-g-blob/",
-      "shortRoute": "/05",
-      "dateAdded": "2026-12-29",
-      "description": "止まったガラスの雫。中の水は触れると波紋が広がる。"
-    },
-    {
-      "number": 6,
-      "label": "No.06",
-      "name": "Bubble Edge",
-      "slug": "bubble-edge",
-      "route": "/parts/bubble-edge/",
-      "shortRoute": "/06",
-      "dateAdded": "2026-12-29",
-      "description": "暗いカードの縁がシャボン玉のように虹色に揺れ、近づくと波が走る。"
     }
   ]
 }

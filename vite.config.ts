@@ -8,8 +8,6 @@ const shortRoutes: Record<string, string> = {
   "/02": "/parts/liquid-glass-water/",
   "/03": "/parts/frosted-folder/",
   "/04": "/parts/liquid-glass-wave/",
-  "/05": "/parts/zero-g-blob/",
-  "/06": "/parts/bubble-edge/",
 };
 
 function shortNumberRoutes(): Plugin {
@@ -57,8 +55,6 @@ export default defineConfig({
         liquidGlassWater: `${root}parts/liquid-glass-water/index.html`,
         frostedFolder: `${root}parts/frosted-folder/index.html`,
         liquidGlassWave: `${root}parts/liquid-glass-wave/index.html`,
-        zeroGBlob: `${root}parts/zero-g-blob/index.html`,
-        bubbleEdge: `${root}parts/bubble-edge/index.html`,
       },
     },
   },

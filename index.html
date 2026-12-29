@@ -34,21 +34,11 @@
           location.replace("/parts/liquid-glass-wave/" + location.search + location.hash);
           return;
         }
-        if (path === "/05") {
-          location.replace("/parts/zero-g-blob/" + location.search + location.hash);
-          return;
-        }
-        if (path === "/06") {
-          location.replace("/parts/bubble-edge/" + location.search + location.hash);
-          return;
-        }
         if (
           path === "/parts/liquid-glass" ||
           path === "/parts/liquid-glass-water" ||
           path === "/parts/frosted-folder" ||
-          path === "/parts/liquid-glass-wave" ||
-          path === "/parts/zero-g-blob" ||
-          path === "/parts/bubble-edge"
+          path === "/parts/liquid-glass-wave"
         ) {
           location.replace(path + "/" + location.search + location.hash);
         }
